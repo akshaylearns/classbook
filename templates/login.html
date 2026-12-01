@@ -6,15 +6,9 @@
 {% block main %}
   <div class="auth-layout">
     <div class="auth-intro">
-      <p class="kicker">
-        <span class="rule"></span> Classbook
-      </p>
-      <h1>
-        Open your
-        <br>
-        <em>register.</em>
-      </h1>
-      <p>Choose your role and sign in with your classroom account.</p>
+      <h1>Welcome back!</h1>
+      <p>Your classroom register is ready.</p>
+      <img class="classroom-art" src="{{ url_for('static',filename='classroom.webp') }}" alt="Clay illustration of a teacher taking attendance at her desk">
     </div>
     <section class="panel auth-card">
       <h2>Sign in</h2>

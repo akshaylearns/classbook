@@ -1,13 +1,16 @@
 """Fine-tune the FaceNet embedding layer with labeled, locally supplied photos."""
 
 import argparse
+import os
 import random
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 
 import torch
 from facenet_pytorch import InceptionResnetV1, MTCNN
-from PIL import Image, ImageOps
+from PIL import Image
 from torch.utils.data import DataLoader, Dataset
+from face_recognition import face_crops
 
 
 def aligned_faces(root, device):
@@ -18,11 +21,12 @@ def aligned_faces(root, device):
         for path in sorted(folder.iterdir()):
             if path.suffix.lower() not in (".png", ".jpg", ".jpeg"):
                 continue
-            with Image.open(path) as source:
-                image = ImageOps.exif_transpose(source).convert("RGB")
-                image.thumbnail((960, 960))
-                with torch.no_grad():
-                    crops = detector(image) if min(image.size) >= 20 else None
+            try:
+                with Image.open(path) as source, torch.no_grad():
+                    crops = face_crops(detector, source)
+            except OSError:
+                print(f"Skipping unreadable image: {path}")
+                continue
             if crops is not None and len(crops) == 1:
                 faces.append(crops[0].cpu())
         if len(faces) >= 2:
@@ -50,7 +54,9 @@ class FaceTriplets(Dataset):
         return faces[anchor], faces[positive], random.choice(self.groups[other])
 
 
-def train(root, output, epochs):
+def train(root, output, epochs, seed=42):
+    random.seed(seed)
+    torch.manual_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     batches = DataLoader(FaceTriplets(aligned_faces(root, device)), batch_size=8, shuffle=True)
     encoder = InceptionResnetV1(pretrained="vggface2").to(device).eval()
@@ -71,7 +77,13 @@ def train(root, output, epochs):
             loss_sum += loss.item()
         print(f"Epoch {epoch + 1}/{epochs} · training loss {loss_sum / len(batches):.4f}")
     output.parent.mkdir(parents=True, exist_ok=True)
-    torch.save(encoder.state_dict(), output)
+    with NamedTemporaryFile(dir=output.parent, delete=False) as temp:
+        temporary = Path(temp.name)
+    try:
+        torch.save(encoder.state_dict(), temporary)
+        os.replace(temporary, output)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
@@ -81,7 +93,8 @@ if __name__ == "__main__":
     )
     parser.add_argument("--output", type=Path, default=Path("instance/facenet_tuned.pth"))
     parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     if args.epochs < 1 or not args.dataset.is_dir():
         parser.error("Choose an existing dataset folder and at least one training epoch.")
-    train(args.dataset, args.output, args.epochs)
+    train(args.dataset, args.output, args.epochs, args.seed)

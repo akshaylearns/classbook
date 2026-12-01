@@ -14,7 +14,7 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
   </head>
-  <body>
+  <body class="{{ 'workspace' if session.get('role') else 'public' }}">
     <a class="skip" href="#main">Skip to content</a>
     <header class="mast">
       <div class="wrap topbar">
@@ -22,11 +22,12 @@
            href="{{ url_for(session.role ~ '_dashboard') if session.get('role') else url_for('index') }}"><i class="book-logo" aria-hidden="true"></i>Classbook</a>
         {% if session.get("role") %}
           {% set nav = [('teacher_dashboard','Overview'),('manage_attendance','Attendance'),('manage_marks','Marks'),('manage_classes','Classes'),('manage_subjects','Subjects'),('manage_exams','Exams')] if session.role == 'teacher' else [('student_dashboard','Overview'),('view_attendance','Attendance'),('view_marks','Marks'),('edit_student_profile','Profile')] %}
+          <div class="sidebar-user"><span class="avatar-letter">{{ session.username[:1]|upper }}</span><strong>{{ session.username }}</strong><small>{{ session.role|capitalize }} workspace</small></div>
           <nav aria-label="Main navigation">
             {% for endpoint, label in nav %}
               {% set active = request.endpoint == endpoint or (endpoint == 'manage_attendance' and request.path.startswith('/teacher/attendance')) or (endpoint == 'manage_classes' and request.endpoint == 'manage_class_students') %}
               <a href="{{ url_for(endpoint) }}"
-                 {% if active %}aria-current="page"{% endif %}>{{ label }}</a>
+                 {% if active %}aria-current="page"{% endif %}><span class="nav-symbol" aria-hidden="true">{{ {'Overview':'⌂','Attendance':'✓','Marks':'▤','Classes':'▦','Subjects':'▧','Exams':'▣','Profile':'☺'}[label] }}</span>{{ label }}</a>
             {% endfor %}
           </nav>
           <a class="quiet-link account" href="{{ url_for('logout') }}">Sign out</a>

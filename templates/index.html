@@ -18,28 +18,7 @@
         <a class="primary" href="{{ url_for('login', role='teacher') }}">Teacher sign in</a><a class="secondary" href="{{ url_for('login', role='student') }}">Student sign in</a>
       </div>
     </div>
-    <div class="desk" aria-label="Illustrated sample class register">
-      <div class="cover">
-        <div class="sheet">
-          <div class="binding" aria-hidden="true"></div>
-          <div class="sheet-body">
-            <p class="paper-label">Sample register</p>
-            <h2>Mathematics</h2>
-            <p class="paper-meta">Class 10A <span>Lecture 1</span></p>
-            <div class="paper-row paper-cols">
-              <span>Student</span><span>Status</span>
-            </div>
-            <div class="paper-row">
-              <span>Alice Johnson</span><span class="ink-check">Present</span>
-            </div>
-            <div class="paper-row">
-              <span>Bob Williams</span><span class="ink-absent">Absent</span>
-            </div>
-            <div class="paper-bottom">Attendance <span>1 of 2 present</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <img class="classroom-art" src="{{ url_for('static',filename='classroom.webp') }}" alt="Clay illustration of a teacher taking attendance at her desk">
   </section>
   <section class="home-grid" aria-label="Inside the register">
     <article>

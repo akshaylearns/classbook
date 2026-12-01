@@ -13,6 +13,11 @@
     </div>
     <span>{{ student.classname }} · Roll {{ student.rollno }}</span>
   </div>
+  <div class="metric-grid">
+    {% for title, value, ep, icon in [('Recorded lessons', totals.total, 'view_attendance', '▦'), ('Lessons attended', totals.present, 'view_attendance', '✓'), ('Exam results', scores.total, 'view_marks', '▤'), ('Subjects studied', studied|length, 'student_dashboard', '▧')] %}
+      <a class="metric" href="{{ url_for(ep) }}"><i aria-hidden="true">{{ icon }}</i><span>{{ title }}<strong>{{ value }}</strong></span></a>
+    {% endfor %}
+  </div>
   <div class="dashboard-actions">
     <section class="task-card lead-card">
       <h2>Your attendance</h2>

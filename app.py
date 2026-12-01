@@ -179,8 +179,12 @@ def teacher_dashboard():
         )
         .fetchall()
     )
+    counts = db().execute("""SELECT
+        (SELECT COUNT(*) FROM schedules JOIN subject USING(subjectid) WHERE teacherid=?) AS lessons,
+        (SELECT COUNT(*) FROM mark JOIN subject USING(subjectid) WHERE teacherid=?) AS marks""",
+        (session["user_id"], session["user_id"])).fetchone()
     return render_template(
-        "teacher/dashboard.html", classes=classes(), subjects=subjects(), recent=recent, today=today
+        "teacher/dashboard.html", classes=classes(), subjects=subjects(), recent=recent, today=today, counts=counts
     )
 
 

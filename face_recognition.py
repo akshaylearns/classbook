@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import pickle
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
@@ -46,10 +47,21 @@ def models():
             encoder = InceptionResnetV1(pretrained="vggface2")
         encoder = encoder.eval().to(device)
         return detector, encoder, device
-    except (ImportError, OSError, RuntimeError) as error:
+    except (ImportError, OSError, RuntimeError, EOFError, pickle.UnpicklingError, AttributeError) as error:
         raise RecognitionError(
             "The face model could not load. Check the installation and the first-run model download."
         ) from error
+
+
+def face_crops(detector, image):
+    """Prepare the same RGB, standardized MTCNN crops for training and inference."""
+    from PIL import ImageOps
+
+    prepared = ImageOps.exif_transpose(image).convert("RGB")
+    prepared.thumbnail((960, 960))
+    if min(prepared.size) < detector.min_face_size:
+        return None
+    return detector(prepared)
 
 
 def embeddings(image):
@@ -58,11 +70,8 @@ def embeddings(image):
         detector, encoder, device = models()
         import torch
 
-        image.thumbnail((960, 960))
-        if min(image.size) < 20:
-            return []
         with torch.inference_mode():
-            faces = detector(image)
+            faces = face_crops(detector, image)
             if faces is None:
                 return []
             return encoder(faces.to(device)).cpu().numpy()
@@ -81,7 +90,42 @@ def enroll(stream):
         raise RecognitionError(
             "Use a photo with just your face, looking toward the camera in good light."
         )
+    photo.thumbnail((960, 960))
     return photo, vectors[0].tobytes()
+
+
+def match_distance():
+    try:
+        distance = float(os.environ.get("CLASSBOOK_MATCH_DISTANCE", MATCH_DISTANCE))
+        if 0 < distance <= 2:
+            return distance
+    except ValueError:
+        pass
+    raise RecognitionError("Set CLASSBOOK_MATCH_DISTANCE to a number above 0 and at most 2.")
+
+
+def match_vectors(probes, candidates, threshold):
+    import numpy as np
+
+    roster = []
+    for row in candidates:
+        blob = row["embedding"]
+        if not isinstance(blob, bytes) or len(blob) != EMBEDDING_SIZE * 4:
+            continue
+        vector = np.frombuffer(blob, dtype=np.float32)
+        if np.isfinite(vector).all() and np.isclose(np.linalg.norm(vector), 1, atol=0.01):
+            roster.append((row["rollno"], vector))
+    if not roster:
+        raise RecognitionError("No usable enrollment for this class and model. Enroll a photo or use the manual register.")
+    ids, vectors = zip(*roster)
+    gallery = np.stack(vectors)
+    matches = set()
+    for probe in probes:
+        distances = np.linalg.norm(gallery - probe, axis=1)
+        nearest = distances.argmin()
+        if distances[nearest] < threshold and np.count_nonzero(distances == distances[nearest]) == 1:
+            matches.add(ids[nearest])
+    return sorted(matches)
 
 
 def recognize_frame(encoded, candidates):
@@ -95,21 +139,7 @@ def recognize_frame(encoded, candidates):
     if frame is None:
         raise RecognitionError("The camera frame could not be read. Try again.")
     photo = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
-    roster = [
-        (row["rollno"], np.frombuffer(row["embedding"], dtype=np.float32))
-        for row in candidates
-        if row["embedding"] and len(row["embedding"]) == EMBEDDING_SIZE * 4
-    ]
-    if not roster:
-        raise RecognitionError(
-            "No one in this class has enrolled a face photo yet. Use the manual register."
-        )
-    ids, vectors = zip(*roster)
-    gallery = np.stack(vectors)
-    matches = set()
-    for vector in embeddings(photo):
-        distances = np.linalg.norm(gallery - vector, axis=1)
-        nearest = distances.argmin()
-        if distances[nearest] < MATCH_DISTANCE:
-            matches.add(ids[nearest])
-    return sorted(matches)
+    threshold = match_distance()
+    if not candidates:
+        raise RecognitionError("No photos enrolled for this class and model. Use the manual register.")
+    return match_vectors(embeddings(photo), candidates, threshold)

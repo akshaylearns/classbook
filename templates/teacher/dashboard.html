@@ -13,6 +13,11 @@
     </div>
     <time datetime="{{ today.isoformat() }}">{{ today.strftime("%A, %d %B %Y") }}</time>
   </div>
+  <div class="metric-grid">
+    {% for title, value, ep, icon in [('Classes', classes|length, 'manage_classes', '▦'), ('Teaching subjects', subjects|length, 'manage_subjects', '▧'), ('Saved lessons', counts.lessons, 'view_attendance_records', '✓'), ('Recorded marks', counts.marks, 'manage_marks', '▤')] %}
+      <a class="metric" href="{{ url_for(ep) }}"><i aria-hidden="true">{{ icon }}</i><span>{{ title }}<strong>{{ value }}</strong></span></a>
+    {% endfor %}
+  </div>
   <div class="dashboard-actions">
     <section class="task-card lead-card">
       <i class="feature-mark camera-mark" aria-hidden="true"></i>

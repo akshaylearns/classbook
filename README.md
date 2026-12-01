@@ -2,7 +2,36 @@
 
 **AI-based attendance and mark management for the classroom.** Classbook is a Flask application built as a B.Tech Computer Science mini project. A teacher opens a lesson register, takes the roll manually or with a camera, reviews the entries and saves them. Students sign in to see their own attendance and exam marks.
 
-![Classbook homepage with an illustrated sample mathematics register](docs/classbook.jpg)
+![Classbook teacher dashboard showing class totals, attendance and exam marks](docs/classbook.jpg)
+
+[View the illustrated sign-in page](docs/login.jpg)
+
+## What you can do
+
+| Workspace | Available features |
+| --- | --- |
+| Teacher | Register with a school key, manage classes and student accounts, add teaching subjects and exams, open a manual or camera-assisted register, review and correct saved lessons, filter history and see subject attendance summaries. |
+| Mark sheet | Select a class, subject and exam, enter whole-number scores from 0 to 100, update a result, or clear it to return it to ungraded status. |
+| Student | See attendance by lesson and subject, review grades and average marks, update account details and enroll or replace a face photo. |
+| Model development | Use pretrained FaceNet, tune its final projection on a local labeled dataset and compare verification errors on separate photos. |
+
+## How the project works
+
+1. **Enrollment.** A student submits a portrait. The server corrects its orientation and converts it to RGB. MTCNN produces standardized 160 × 160 face crops. Enrollment requires exactly one detected face. FaceNet converts that crop into a unit-length vector with 512 values. SQLite links the embedding and encoder identifier to the student, and the resized photo is saved locally.
+2. **Class scan.** The browser captures JPEG frames and sends them to Flask. OpenCV decodes the frames. The same detection and embedding path runs for every face. The server compares each embedding against students in the selected class enrolled with the active encoder. The browser accumulates accepted student IDs across successive frames.
+3. **Teacher review.** A camera match proposes a present entry. The teacher can change any suggestion or take the whole register manually. Saving links the class, subject, date and lecture hour to one lesson, with one attendance entry per student.
+4. **Student records.** Attendance summaries count the student's recorded lessons per subject. Marks follow a separate path linking the student, subject and exam. The student dashboard reads both sets of records from SQLite.
+
+## Technologies
+
+| Technology | Role in Classbook |
+| --- | --- |
+| Python, Flask, Werkzeug | Form handling, role-based sessions, account management, camera endpoints and server-rendered pages |
+| Jinja, Bootstrap, CSS and JavaScript | Responsive teacher and student workspaces, browser camera capture and register review |
+| SQLite | Class rosters, subjects, exams, lessons, attendance, marks and model-tagged embeddings |
+| Pillow and OpenCV | Photo orientation and conversion, JPEG decoding and BGR-to-RGB frame conversion |
+| PyTorch and facenet-pytorch | MTCNN detection and face cropping, InceptionResnetV1 inference and optional triplet-loss training |
+| NumPy | Euclidean-distance comparisons between face embeddings |
 
 ## Run locally
 
@@ -37,7 +66,7 @@ The demo teacher registration key is `SCHOOL2023`. Teachers can add students und
 2. Sign in as the teacher, open the class and fill in the lesson details. Choose **Use camera**, then **Start camera**. Allow camera access in the browser. Use localhost or HTTPS.
 3. As students face the camera, their names change to **Matched**. Matches accumulate while the camera runs. Choose **Review register**, correct any suggestions and save. Leaving the camera page before saving discards the draft.
 
-OpenCV decodes each browser frame. MTCNN detects and crops faces. FaceNet (InceptionResnetV1) generates a 512-value embedding for each face. The app compares it to enrollments for the selected class and model using Euclidean distance, accepting a match below 1.0. This is the threshold inherited from the project. Lighting, pose and similar faces can affect suggestions. Camera frames are processed in memory. The enrolled profile photo and embedding stay in the local installation. The default weights are pretrained on VGGFace2. [Face recognition model and weights](https://github.com/timesler/facenet-pytorch)
+OpenCV decodes each browser frame. MTCNN detects and crops faces. FaceNet (InceptionResnetV1) generates a 512-value embedding for each face. The app compares it to enrollments for the selected class and model using Euclidean distance, accepting a unique nearest match below the configured threshold (default 1.0). Malformed or non-unit gallery vectors are skipped, and an exact tie produces no suggestion. Lighting, pose and similar faces can affect suggestions. Camera frames are processed in memory. The enrolled profile photo and embedding stay in the local installation. The default weights are pretrained on VGGFace2. [Face recognition model and weights](https://github.com/timesler/facenet-pytorch)
 
 ## Optional fine-tuning
 
@@ -49,7 +78,23 @@ $env:CLASSBOOK_WEIGHTS = (Resolve-Path instance/facenet_tuned.pth).Path
 .\.venv\Scripts\python.exe app.py
 ```
 
-The trainer aligns images with MTCNN and tunes FaceNet’s final projection with triplet loss. Each triplet contains two different photos of the same person and one photo of someone else. A compatible local InceptionResnetV1 state dictionary can also be supplied through `CLASSBOOK_WEIGHTS`. Restart after changing weights and re-enroll photos for that model. Embeddings are tagged by model so the app compares vectors produced by the same encoder.
+The trainer crops and standardizes images with the same MTCNN preprocessing used for attendance and tunes FaceNet’s final projection with triplet loss. Each triplet contains two different photos of the same person and one photo of someone else. A compatible local InceptionResnetV1 state dictionary can also be supplied through `CLASSBOOK_WEIGHTS`. Restart after changing weights and re-enroll photos for that model. Embeddings are tagged by model so the app compares vectors produced by the same encoder.
+
+## Evaluate a model on held-out photos
+
+Use separate photos from another capture session, grouped by person under `instance/evaluation/`. Keep the enrollment and training photos out of this folder. Include at least two people and at least one same-person pair. The script reports skipped photos and compares all pairs of usable single-face images. It counts different-person pairs that pass the threshold (false accepts) and same-person pairs that miss it (false rejects).
+
+```powershell
+.\.venv\Scripts\python.exe evaluate_facenet.py instance/evaluation
+```
+
+Compare the pretrained model and a tuned checkpoint on the same photos by running once with `CLASSBOOK_WEIGHTS` unset and once with it pointing to the checkpoint. Set `CLASSBOOK_MATCH_DISTANCE` to a value in (0, 2] to change the cutoff for both evaluation and live matching. Lower cutoffs make matching stricter. Use a validation set to choose a cutoff and separate test photos for reporting. These pairwise measurements assess verification. Classroom identification also depends on roster size, missed detections and camera conditions.
+
+Training defaults to seed 42. Pass `--seed` to change triplet sampling and batch order. The trainer reports unreadable images, keeps the pretrained backbone fixed and replaces the output checkpoint only after the new file finishes writing. Evaluate the resulting checkpoint before switching the classroom register to it. [FaceNet paper](https://arxiv.org/abs/1503.03832) · [PyTorch model implementation](https://github.com/timesler/facenet-pytorch)
+
+### Local comparison
+
+A smoke test used three identities from the original local project dataset, four training photos per person and four separate evaluation photos per person. Exact duplicate files were excluded. After one training epoch with seed 42, both the pretrained and tuned models rejected 1 of 18 same-person pairs and accepted 0 of 48 different-person pairs at distance 1.0. All 12 evaluation photos yielded a single face. This small sample may contain correlated frames from the same session. Classroom accuracy across sessions remains unmeasured, and the pretrained model remains the default.
 
 ## Project layout
 
@@ -57,6 +102,7 @@ The trainer aligns images with MTCNN and tunes FaceNet’s final projection with
 | --- | --- |
 | `app.py` | Teacher and student workflows, register review, accounts and results |
 | `face_recognition.py` | Detection, enrollment, model loading and matching |
+| `evaluate_facenet.py` | Held-out pair verification at the configured distance threshold |
 | `train_facenet.py` | Optional training on locally supplied labeled photos |
 | `schema.sql`, `init_db.py` | SQLite schema, upgrades and repeatable demo setup |
 | `templates/`, `static/` | Jinja pages, browser camera code, Bootstrap and custom styles |

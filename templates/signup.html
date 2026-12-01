@@ -1,11 +1,17 @@
 {% extends "base.html" %}
-{% from 'forms.html' import field,heading %}
+{% from 'forms.html' import field %}
 {% block title %}
   Teacher registration
 {% endblock %}
 {% block main %}
-  {{ heading('Teacher registration', 'Use the registration key supplied by your school.') }}
-  <form class="panel narrow" method="post">
+  <div class="auth-layout">
+    <div class="auth-intro">
+      <h1>Join Classbook</h1>
+      <p>Set up your teaching workspace.</p>
+      <img class="classroom-art" src="{{ url_for('static',filename='classroom.webp') }}" alt="Clay illustration of a teacher taking attendance at her desk">
+    </div>
+  <form class="panel auth-card" method="post">
+    <h2>Teacher registration</h2><p>Use the registration key supplied by your school.</p>
     {{ field('Full name','teachername',value=request.form.get('teachername','')) }}{{ field('Username','username',value=request.form.get('username','')) }}
     <div class="form-grid">
       {{ field('Password', 'password', 'password') }}{{ field('Confirm password', 'confirm_password', 'password') }}
@@ -16,4 +22,5 @@
       <a href="{{ url_for('login') }}">Back to sign in</a>
     </div>
   </form>
+  </div>
 {% endblock %}
