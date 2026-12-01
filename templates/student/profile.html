@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from 'forms.html' import heading,field %}
+{% block title %}
+  Your profile
+{% endblock %}
+{% block main %}
+  {{ heading('Your profile',student.classname ~ ' · Roll ' ~ student.rollno) }}
+  <div class="two-col">
+    <section class="panel fit">
+      <h2>Attendance photo</h2>
+      {% if student.profile_image %}
+        <img class="avatar"
+             src="{{ url_for('static',filename='uploads/' ~ student.profile_image) }}"
+             alt="Your enrolled photo">
+      {% else %}
+        <div class="initial" aria-hidden="true">{{ student.studentname[:1] }}</div>
+      {% endif %}
+      <p>Choose a clear, well-lit photo with only your face in the frame.</p>
+      <form method="post"
+            enctype="multipart/form-data"
+            action="{{ url_for('upload_profile_image') }}">
+        <label class="field">
+          Face photo<input class="form-control"
+                           type="file"
+                           name="profile_image"
+                           accept="image/jpeg,image/png"
+                           required>
+        </label>
+        <button class="secondary">Enroll photo</button>
+      </form>
+    </section>
+    <form method="post" class="panel">
+      <h2>Account details</h2>
+      {{ field('Full name','student_name',value=student.studentname) }}{{ field('Username','username',value=student.studusername) }}{{ field('Current password', 'current_password', 'password') }}
+      {{ field('New password (optional)','new_password','password',required=false,extra='minlength="6"') }}{{ field('Confirm new password','confirm_password','password',required=false) }}
+      <button class="primary">Save profile</button>
+    </form>
+  </div>
+{% endblock %}

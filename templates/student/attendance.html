@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from 'forms.html' import heading,empty,status %}
+{% block title %}
+  Your attendance
+{% endblock %}
+{% block main %}
+  {{ heading('Your attendance', 'Your saved lessons and attendance by subject.') }}
+  <div class="two-col">
+    <section class="panel">
+      <h2>By subject</h2>
+      {% for s in summary %}
+        <div class="list-row">
+          <span><strong>{{ s.subjectname }}</strong><small>{{ s.present }} of {{ s.total }} lessons attended</small></span><b>{{ (100*s.present/s.total)|round(1) }}%</b>
+        </div>
+      {% else %}
+        {{ empty("No attendance has been recorded for you yet.") }}
+      {% endfor %}
+    </section>
+    <section class="panel">
+      <h2>Lesson history</h2>
+      {% for r in records %}
+        <div class="list-row">
+          <span><strong>{{ r.subjectname }}</strong><small>{{ r.date }} · Lecture {{ r.sessionnum }}</small></span>{{ status(r.status) }}
+        </div>
+      {% else %}
+        {{ empty("Saved lessons will appear here.") }}
+      {% endfor %}
+    </section>
+  </div>
+{% endblock %}

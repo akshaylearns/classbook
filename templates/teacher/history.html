@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from 'forms.html' import select,field,heading,attendance_tabs,status,empty %}
+{% block title %}
+  Attendance history
+{% endblock %}
+{% block main %}
+  {{ heading('Attendance history', 'Find a saved lesson to check or correct the register.') }}{{ attendance_tabs("view_attendance_records") }}
+  <form method="get" class="panel filter-row">
+    {{ select('Class','class_id',classes,'classid','classname',request.args.get('class_id'),false,'All classes') }}{{ select('Subject','subject_id',subjects,'subjectid','subjectname',request.args.get('subject_id'),false,'All subjects') }}
+    {{ field('From','date_from','date',request.args.get('date_from',''),false) }}{{ field('To','date_to','date',request.args.get('date_to',''),false) }}<button class="secondary">Filter</button>
+  </form>
+  <section class="panel">
+    <h2>Saved registers</h2>
+    {% for schedule, rows in grouped.items() %}
+      {% set r = rows[0] %}
+      <details class="history">
+        <summary><strong>{{ r.classname }} · {{ r.subjectname }}</strong><span>{{ r.date }} · Lecture {{ r.sessionnum }}</span></summary>
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Roll no.</th>
+                <th>Student</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in rows %}
+                <tr>
+                  <td>{{ r.rollno }}</td>
+                  <th scope="row">{{ r.studentname }}</th>
+                  <td>{{ status(r.status) }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <a class="secondary"
+           href="{{ url_for('edit_attendance',schedule_id=schedule) }}">Edit this register</a>
+      </details>
+    {% else %}
+      {{ empty("No saved registers match this view.") }}
+    {% endfor %}
+  </section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from 'forms.html' import field,heading,empty %}
+{% block title %}
+  {{ cls.classname }} roster
+{% endblock %}
+{% block main %}
+  <a class="backlink"
+     href="{{ url_for('manage_classes') }}">All classes</a>{{ heading(cls.classname,'Class roster and face-photo enrollment.') }}
+  <div class="two-col wide-left">
+    <section class="panel">
+      <h2>Students</h2>
+      {% if students %}
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Roll no.</th>
+                <th>Name</th>
+                <th>Face photo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in students %}
+                <tr>
+                  <td>{{ s.rollno }}</td>
+                  <th scope="row">{{ s.studentname }}</th>
+                  <td>{{ 'Enrolled' if s.embedding_id else 'Awaiting photo' }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        {{ empty("Add a student to start this class roster.") }}
+      {% endif %}
+    </section>
+    <form class="panel" method="post">
+      <h2>Add a student</h2>
+      {{ field('Roll number','roll_no','number',extra='min="1"') }}{{ field('Full name', 'student_name') }}{{ field('Username', 'username') }}{{ field('Password (6 or more characters)','password','password',extra='minlength="6"') }}<button class="primary">Add student</button>
+    </form>
+  </div>
+{% endblock %}

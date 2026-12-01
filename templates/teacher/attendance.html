@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from 'forms.html' import heading,select,field,attendance_tabs,roll_table,empty %}
+{% block title %}
+  Take attendance
+{% endblock %}
+{% block main %}
+  {{ heading('Attendance', 'Choose a class to open its register.') }}{{ attendance_tabs("manage_attendance") }}
+  <form class="panel filter-row" method="get">
+    {{ select('Class','class_id',classes,'classid','classname',class_id) }}<button class="secondary">Open class</button>
+  </form>
+  {% if class_id and students and subjects %}
+    <form method="post" class="panel">
+      <h2>Lesson details</h2>
+      <input type="hidden" name="class_id" value="{{ class_id }}">
+      <div class="form-grid">
+        {{ select('Subject','subject_id',subjects,'subjectid','subjectname') }}{{ field('Date','date','date',today) }}
+        <label class="field">
+          Lecture hour<select class="form-select" name="session_num">
+          {% for n in range(1,8) %}
+            <option>{{ n }}</option>
+          {% endfor %}
+          </select>
+        </label>
+      </div>
+      <div class="section-head">
+        <h2>Class register</h2>
+        <span class="muted">{{ students|length }} students</span>
+      </div>
+      <p>Mark the roll below or use the camera to suggest who is present.</p>
+      {{ roll_table(students) }}
+      <div class="actions">
+        <button class="primary">Save manual register</button>
+        <button class="secondary"
+                formaction="{{ url_for('take_attendance_facial') }}">Use camera</button>
+      </div>
+    </form>
+  {% elif class_id %}
+    <div class="panel">
+      {% if not students %}
+        {{ empty("This class has no students yet.") }}<a href="{{ url_for('manage_classes') }}">Manage class rosters</a>
+      {% else %}
+        {{ empty("Add a teaching subject before opening a lesson.") }}<a href="{{ url_for('manage_subjects') }}">Manage subjects</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

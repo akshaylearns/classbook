@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}
+  Attendance & marks
+{% endblock %}
+{% block main %}
+  <section class="home-hero">
+    <div class="hero-copy">
+      <p class="kicker">
+        <span class="rule"></span> Classroom workspace
+      </p>
+      <h1>
+        The class
+        <br>
+        <em>register.</em>
+      </h1>
+      <p class="intro">Take attendance, record marks and give students a clear view of their progress. One register for the whole class.</p>
+      <div class="actions">
+        <a class="primary" href="{{ url_for('login', role='teacher') }}">Teacher sign in</a><a class="secondary" href="{{ url_for('login', role='student') }}">Student sign in</a>
+      </div>
+    </div>
+    <div class="desk" aria-label="Illustrated sample class register">
+      <div class="cover">
+        <div class="sheet">
+          <div class="binding" aria-hidden="true"></div>
+          <div class="sheet-body">
+            <p class="paper-label">Sample register</p>
+            <h2>Mathematics</h2>
+            <p class="paper-meta">Class 10A <span>Lecture 1</span></p>
+            <div class="paper-row paper-cols">
+              <span>Student</span><span>Status</span>
+            </div>
+            <div class="paper-row">
+              <span>Alice Johnson</span><span class="ink-check">Present</span>
+            </div>
+            <div class="paper-row">
+              <span>Bob Williams</span><span class="ink-absent">Absent</span>
+            </div>
+            <div class="paper-bottom">Attendance <span>1 of 2 present</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="home-grid" aria-label="Inside the register">
+    <article>
+      <i class="feature-mark camera-mark" aria-hidden="true"></i>
+      <h2>Attendance</h2>
+      <p>Use a camera to suggest matches, or take the roll by hand. Teachers review the names before saving.</p>
+    </article>
+    <article>
+      <i class="feature-mark lines-mark" aria-hidden="true"></i>
+      <h2>Mark management</h2>
+      <p>Record marks by subject and exam. Come back to an entry when a result needs correcting.</p>
+    </article>
+    <article>
+      <i class="feature-mark chart-mark" aria-hidden="true"></i>
+      <h2>Student records</h2>
+      <p>Students can check their own results and see which lessons they attended, subject by subject.</p>
+    </article>
+  </section>
+{% endblock %}

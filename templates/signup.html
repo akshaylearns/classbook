@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from 'forms.html' import field,heading %}
+{% block title %}
+  Teacher registration
+{% endblock %}
+{% block main %}
+  {{ heading('Teacher registration', 'Use the registration key supplied by your school.') }}
+  <form class="panel narrow" method="post">
+    {{ field('Full name','teachername',value=request.form.get('teachername','')) }}{{ field('Username','username',value=request.form.get('username','')) }}
+    <div class="form-grid">
+      {{ field('Password', 'password', 'password') }}{{ field('Confirm password', 'confirm_password', 'password') }}
+    </div>
+    {{ field('Registration key', 'secret_key', 'password') }}
+    <div class="actions">
+      <button class="primary">Create account</button>
+      <a href="{{ url_for('login') }}">Back to sign in</a>
+    </div>
+  </form>
+{% endblock %}

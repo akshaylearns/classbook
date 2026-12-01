@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from 'forms.html' import heading,empty %}
+{% block title %}
+  {{ title }}
+{% endblock %}
+{% block main %}
+  {{ heading(title) }}
+  <div class="two-col wide-left">
+    <section class="panel">
+      <h2>
+        {{ 'Your subjects' if item == 'Subject' else 'Class directory' if item == 'Class' else 'Exam list' }}
+      </h2>
+      {% for r in rows %}
+        {% if item=="Class" %}
+          <a class="list-row"
+             href="{{ url_for('manage_class_students',class_id=r.classid) }}"><strong>{{ r.classname }}</strong><span>{{ r.students }} students</span></a>
+        {% else %}
+          <div class="list-row">{{ r.subjectname if item=='Subject' else r.examname }}</div>
+        {% endif %}
+      {% else %}
+        {{ empty("No entries yet. Add the first one using the form.") }}
+      {% endfor %}
+    </section>
+    <form method="post" class="panel fit">
+      <h2>Add {{ 'an' if item=='Exam' else 'a' }} {{ item|lower }}</h2>
+      <label class="field">
+        {{ item }} name<input class="form-control" name="{{ field }}" required>
+      </label>
+      <button class="primary">Add {{ item|lower }}</button>
+    </form>
+  </div>
+{% endblock %}

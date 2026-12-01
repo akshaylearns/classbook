@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from 'forms.html' import heading,empty %}
+{% block title %}
+  Your marks
+{% endblock %}
+{% block main %}
+  {{ heading('Your marks', 'Results recorded by your teachers, organised by exam.') }}
+  <section class="panel">
+    <h2>Exam results</h2>
+    {% if marks %}
+      <div class="table-scroll">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Exam</th>
+              <th>Subject</th>
+              <th>Mark / 100</th>
+              <th>Grade</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in marks %}
+              <tr>
+                <td>{{ m.examname }}</td>
+                <th scope="row">{{ m.subjectname }}</th>
+                <td>{{ m.mark }}</td>
+                <td>
+                  {{ 'A+' if m.mark>=90 else 'A' if m.mark>=80 else 'B+' if m.mark>=70 else 'B' if m.mark>=60 else 'C' if m.mark>=50 else 'F' }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="aggregate">Average mark <strong>{{ (marks|sum(attribute='mark')/marks|length)|round(2) }} / 100</strong></p>
+    {% else %}
+      {{ empty("Your results will appear here when your teachers save marks.") }}
+    {% endif %}
+  </section>
+{% endblock %}

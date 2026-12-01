@@ -1,0 +1,84 @@
+{% macro heading(title, subtitle='') -%}
+  <div class="page-heading">
+    <h1>{{ title }}</h1>
+    {% if subtitle %}
+      <p>{{ subtitle }}</p>
+    {% endif %}
+  </div>
+{%- endmacro %}
+{% macro field(label, name, type='text', value='', required=true, extra='') -%}
+  <label class="field">
+  {{ label }}<input class="form-control"
+                    type="{{ type }}"
+                    name="{{ name }}"
+                    value="{{ value }}"
+                    {% if required %}required{% endif %}
+                    {{ extra|safe }}></label>
+{%- endmacro %}
+{% macro select(label, name, rows, key, display, selected='', required=true, prompt='Choose…') -%}
+  <label class="field">
+    {{ label }}<select class="form-select"
+                       name="{{ name }}"
+                       {% if required %}required{% endif %}>
+    <option value="">{{ prompt }}</option>
+    {% for r in rows %}
+      <option value="{{ r[key] }}"
+              {% if selected|string == r[key]|string %}selected{% endif %}>{{ r[display] }}</option>
+    {% endfor %}
+    </select>
+  </label>
+{%- endmacro %}
+{% macro meta(lesson) -%}
+  {% for key in ('class_id','subject_id','date','session_num') %}
+    <input type="hidden" name="{{ key }}" value="{{ lesson[key] }}">
+  {% endfor %}
+{%- endmacro %}
+{% macro attendance_tabs(active) -%}
+  <nav class="subnav" aria-label="Attendance tools">
+    {% for ep, label in [('manage_attendance','Take attendance'),('view_attendance_records','History'),('attendance_summary','Summary')] %}
+      <a href="{{ url_for(ep) }}"
+         {% if ep==active %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+{%- endmacro %}
+{% macro status(value) -%}
+  <span class="pill {{ value }}">{{ value|capitalize }}</span>
+{%- endmacro %}
+{% macro roll_table(students, matched=none) -%}
+  <div class="table-scroll">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Roll no.</th>
+          <th scope="col">Student</th>
+          <th scope="col">Attendance</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+          <tr>
+            <td class="num">{{ s.rollno }}</td>
+            <th scope="row">{{ s.studentname }}</th>
+            <td>
+              <div class="choices"
+                   role="group"
+                   aria-label="Attendance for {{ s.studentname }}">
+                {% for value in ('present','absent') %}
+                  <label>
+                  <input type="radio"
+                         name="status_{{ s.rollno }}"
+                         value="{{ value }}"
+                         required
+                         {% if (value == 'present') == (matched is none or s.rollno in matched) %}checked{% endif %}>{{ value|capitalize }}</label>
+                {% endfor %}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{%- endmacro %}
+{% macro empty(text) -%}
+  <p class="empty">{{ text }}</p>
+{%- endmacro %}

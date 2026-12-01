@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from 'forms.html' import heading %}
+{% block title %}
+  Student overview
+{% endblock %}
+{% block main %}
+  <div class="dashboard-head">
+    <div>
+      <p class="kicker">
+        <span class="rule"></span> Student workspace
+      </p>
+      <h1>Hello, <em>{{ student.studentname.split()[0] }}.</em></h1>
+    </div>
+    <span>{{ student.classname }} · Roll {{ student.rollno }}</span>
+  </div>
+  <div class="dashboard-actions">
+    <section class="task-card lead-card">
+      <h2>Your attendance</h2>
+      <p class="stat">
+        {{ (100*totals.present/totals.total)|round(1) ~ '%' if totals.total else '—' }}
+      </p>
+      <p>{{ totals.present }} of {{ totals.total }} recorded lessons attended.</p>
+      <a class="paper-button" href="{{ url_for('view_attendance') }}">View attendance</a>
+    </section>
+    <section class="task-card">
+      <h2>Your marks</h2>
+      <p class="stat">{{ scores.average|round(1) if scores.total else '—' }}</p>
+      <p>Average out of 100 across {{ scores.total }} recorded results.</p>
+      <a class="secondary" href="{{ url_for('view_marks') }}">View marks</a>
+    </section>
+  </div>
+  <section class="panel section-head">
+    <div>
+      <h2>Face photo</h2>
+      <p>
+        {{ 'Your photo is enrolled for camera attendance.' if student.embedding_id else 'Add a clear photo so the classroom camera can recognise you.' }}
+      </p>
+    </div>
+    <a class="secondary" href="{{ url_for('edit_student_profile') }}">Open profile</a>
+  </section>
+  {% if studied %}
+    <section class="panel">
+      <h2>Your subjects</h2>
+      <ul>
+        {% for s in studied %}
+          <li>{{ s.subjectname }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

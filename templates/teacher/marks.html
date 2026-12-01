@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from 'forms.html' import select,heading,empty %}
+{% block title %}
+  Exam marks
+{% endblock %}
+{% block main %}
+  {{ heading('Exam marks', 'Choose the class, subject and exam to open a mark sheet.') }}
+  <form method="get" class="panel filter-row">
+    {{ select('Class','class_id',classes,'classid','classname',filters.class_id) }}{{ select('Subject','subject_id',subjects,'subjectid','subjectname',filters.subject_id) }}{{ select('Exam','exam_id',exams,'examid','examname',filters.exam_id) }}<button class="secondary">Open mark sheet</button>
+  </form>
+  {% if selected %}
+    <form method="post" class="panel">
+      <h2>Mark sheet</h2>
+      <p>Enter a whole number out of 100. Leave a result blank until it has been graded. Clearing a saved mark removes that result.</p>
+      {% for key, value in filters.items() %}
+        <input type="hidden" name="{{ key }}" value="{{ value }}">
+      {% endfor %}
+      {% if students %}
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Roll no.</th>
+                <th>Student</th>
+                <th>Mark out of 100</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in students %}
+                <tr>
+                  <td>{{ s.rollno }}</td>
+                  <th scope="row">{{ s.studentname }}</th>
+                  <td>
+                    <input class="form-control mark-input"
+                           type="number"
+                           name="mark_{{ s.rollno }}"
+                           aria-label="Mark for {{ s.studentname }}"
+                           min="0"
+                           max="100"
+                           step="1"
+                           value="{{ request.form.get('mark_' ~ s.rollno, s.mark if s.mark is not none else '') }}">
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <button class="primary">Save marks</button>
+      {% else %}
+        {{ empty("This class has no students yet.") }}
+      {% endif %}
+    </form>
+  {% endif %}
+{% endblock %}

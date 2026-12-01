@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from 'forms.html' import select,heading,attendance_tabs,empty %}
+{% block title %}
+  Attendance summary
+{% endblock %}
+{% block main %}
+  {{ heading('Attendance summary', 'See how often each student attended a subject.') }}{{ attendance_tabs("attendance_summary") }}
+  <form method="get" class="panel filter-row">
+    {{ select('Class','class_id',classes,'classid','classname',request.args.get('class_id')) }}{{ select('Subject','subject_id',subjects,'subjectid','subjectname',request.args.get('subject_id')) }}<button class="secondary">View summary</button>
+  </form>
+  {% if request.args.get("subject_id") and request.args.get("class_id") %}
+    <section class="panel">
+      <h2>Class attendance</h2>
+      {% if rows %}
+        <div class="table-scroll">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Present</th>
+                <th>Recorded lessons</th>
+                <th>Attendance</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in rows %}
+                <tr>
+                  <th scope="row">{{ s.studentname }}</th>
+                  <td>{{ s.present }}</td>
+                  <td>{{ s.total }}</td>
+                  <td>{{ ((100*s.present/s.total)|round(1)) ~ '%' if s.total else '—' }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% set total = rows|sum(attribute='total') %}
+        {% if total %}
+          <p class="aggregate">Overall attendance <strong>{{ (100*rows|sum(attribute='present')/total)|round(1) }}%</strong></p>
+        {% endif %}
+      {% else %}
+        {{ empty("There are no students in this class.") }}
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

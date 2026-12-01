@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from 'forms.html' import heading,meta %}
+{% block title %}
+  Camera attendance
+{% endblock %}
+{% block main %}
+  {{ heading('Camera attendance',lesson.classname ~ ' · ' ~ lesson.subjectname ~ ' · ' ~ lesson.date ~ ' · Lecture ' ~ lesson.session_num) }}
+  <section class="panel"
+           id="camera"
+           data-endpoint="{{ url_for('scan_frame') }}"
+           data-class="{{ lesson.class_id }}">
+    <div class="two-col">
+      <div class="viewfinder">
+        <video id="preview"
+               autoplay
+               muted
+               playsinline
+               aria-label="Classroom camera preview">
+        </video>
+      </div>
+      <div>
+        <h2>Class register</h2>
+        <p>Start the camera, then invite students to face it. Review the names before saving.</p>
+        <p id="camera-state" role="status" class="notice">Camera is off.</p>
+        <ul class="roster-list">
+          {% for s in students %}
+            <li data-roll="{{ s.rollno }}">
+              <span>{{ s.studentname }}</span><small>{{ 'Waiting' if s.model_id == active_model else 'Re-enroll photo' if s.embedding_id else 'No photo' }}</small>
+            </li>
+          {% endfor %}
+        </ul>
+        <form id="review"
+              method="post"
+              action="{{ url_for('confirm_facial_attendance') }}">
+          {{ meta(lesson) }}
+          <div class="actions">
+            <button type="button" class="secondary" id="start">Start camera</button>
+            <button class="primary">Review register</button>
+          </div>
+        </form>
+        <a class="backlink"
+           href="{{ url_for('manage_attendance',class_id=lesson.class_id) }}">Return to manual attendance</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+{% block scripts %}
+  <script defer src="{{ url_for('static',filename='camera.js') }}"></script>
+{% endblock %}

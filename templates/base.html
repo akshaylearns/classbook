@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="{{ url_for('static', filename='classbook.ico') }}">
+    <title>
+      {% block title %}
+        Classroom register
+      {% endblock %}
+    · Classbook</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="mast">
+      <div class="wrap topbar">
+        <a class="wordmark"
+           href="{{ url_for(session.role ~ '_dashboard') if session.get('role') else url_for('index') }}"><i class="book-logo" aria-hidden="true"></i>Classbook</a>
+        {% if session.get("role") %}
+          {% set nav = [('teacher_dashboard','Overview'),('manage_attendance','Attendance'),('manage_marks','Marks'),('manage_classes','Classes'),('manage_subjects','Subjects'),('manage_exams','Exams')] if session.role == 'teacher' else [('student_dashboard','Overview'),('view_attendance','Attendance'),('view_marks','Marks'),('edit_student_profile','Profile')] %}
+          <nav aria-label="Main navigation">
+            {% for endpoint, label in nav %}
+              {% set active = request.endpoint == endpoint or (endpoint == 'manage_attendance' and request.path.startswith('/teacher/attendance')) or (endpoint == 'manage_classes' and request.endpoint == 'manage_class_students') %}
+              <a href="{{ url_for(endpoint) }}"
+                 {% if active %}aria-current="page"{% endif %}>{{ label }}</a>
+            {% endfor %}
+          </nav>
+          <a class="quiet-link account" href="{{ url_for('logout') }}">Sign out</a>
+        {% else %}
+          <div class="public-links">
+            <a class="quiet-link"
+               href="{{ url_for('signup') }}">Teacher registration</a><a class="outline-link"
+                                                                         href="{{ url_for('login') }}">Sign in</a>
+          </div>
+        {% endif %}
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      {% for kind, message in get_flashed_messages(with_categories=true) %}
+        <div class="notice {{ kind }}"
+             role="{{ 'alert' if kind == 'error' else 'status' }}">{{ message }}</div>
+      {% endfor %}
+      {% block main %}{% endblock %}
+    </main>
+    <footer class="wrap footer">
+      <span>Classbook</span><span>Attendance &amp; marks</span>
+    </footer>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

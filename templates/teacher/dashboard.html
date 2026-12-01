@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from 'forms.html' import heading,empty %}
+{% block title %}
+  Teacher overview
+{% endblock %}
+{% block main %}
+  <div class="dashboard-head">
+    <div>
+      <p class="kicker">
+        <span class="rule"></span> Teacher workspace
+      </p>
+      <h1>Hello, <em>{{ session.username.split()[0] }}.</em></h1>
+    </div>
+    <time datetime="{{ today.isoformat() }}">{{ today.strftime("%A, %d %B %Y") }}</time>
+  </div>
+  <div class="dashboard-actions">
+    <section class="task-card lead-card">
+      <i class="feature-mark camera-mark" aria-hidden="true"></i>
+      <h2>Class attendance</h2>
+      <p>Open a class register and review who is here.</p>
+      <a class="paper-button" href="{{ url_for('manage_attendance') }}">Take attendance</a>
+    </section>
+    <section class="task-card">
+      <i class="feature-mark lines-mark" aria-hidden="true"></i>
+      <h2>Exam marks</h2>
+      <p>Enter results or update a mark for a particular exam.</p>
+      <a class="secondary" href="{{ url_for('manage_marks') }}">Open marks</a>
+    </section>
+  </div>
+  <div class="two-col wide-left">
+    <section class="panel">
+      <div class="section-head">
+        <h2>Recent registers</h2>
+        <a href="{{ url_for('view_attendance_records') }}">View history</a>
+      </div>
+      {% for r in recent %}
+        <a class="list-row"
+           href="{{ url_for('edit_attendance',schedule_id=r.scheduleid) }}"><span><strong>{{ r.subjectname }}</strong><small>{{ r.classname }} · {{ r.date }} · Lecture {{ r.sessionnum }}</small></span><span>{{ r.present }}/{{ r.total }} present</span></a>
+      {% else %}
+        {{ empty("Your saved attendance sessions will appear here.") }}
+      {% endfor %}
+    </section>
+    <section class="panel">
+      <h2>Your teaching register</h2>
+      <a class="list-row" href="{{ url_for('manage_classes') }}">Classes <b>{{ classes|length }}</b></a><a class="list-row" href="{{ url_for('manage_subjects') }}">Your subjects <b>{{ subjects|length }}</b></a><a class="list-row" href="{{ url_for('manage_exams') }}">Manage exams</a>
+    </section>
+  </div>
+{% endblock %}

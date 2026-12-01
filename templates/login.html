@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from 'forms.html' import field %}
+{% block title %}
+  Sign in
+{% endblock %}
+{% block main %}
+  <div class="auth-layout">
+    <div class="auth-intro">
+      <p class="kicker">
+        <span class="rule"></span> Classbook
+      </p>
+      <h1>
+        Open your
+        <br>
+        <em>register.</em>
+      </h1>
+      <p>Choose your role and sign in with your classroom account.</p>
+    </div>
+    <section class="panel auth-card">
+      <h2>Sign in</h2>
+      <form method="post">
+        <fieldset class="field">
+          <legend>Account type</legend>
+          <div class="role-picker">
+            {% for value in ('teacher','student') %}
+              <label>
+              <input type="radio"
+                     name="role"
+                     value="{{ value }}"
+                     {% if role == value %}checked{% endif %}>{{ value|capitalize }}</label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {{ field('Username','username',value=request.form.get('username',''),extra='autocomplete="username"') }}
+        {{ field('Password','password','password',extra='autocomplete="current-password"') }}
+        <button class="primary">Sign in</button>
+      </form>
+      <p class="form-foot">Joining as a teacher? <a href="{{ url_for('signup') }}">Create an account</a></p>
+    </section>
+  </div>
+{% endblock %}

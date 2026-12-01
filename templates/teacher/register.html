@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from 'forms.html' import heading,meta,roll_table %}
+{% block title %}
+  Review attendance
+{% endblock %}
+{% block main %}
+  {{ heading('Review camera register' if review else 'Edit attendance',lesson.classname ~ ' · ' ~ lesson.subjectname ~ ' · ' ~ lesson.date ~ ' · Lecture ' ~ lesson.session_num) }}
+  <form method="post" class="panel">
+    {{ meta(lesson) }}<input type="hidden" name="save" value="1">
+    {% if review %}
+      <p>{{ matched|length }} matched by the camera. Check each name and make any corrections.</p>
+    {% endif %}
+    {{ roll_table(students,matched) }}
+    <div class="actions">
+      <button class="primary">Save attendance</button>
+      <a href="{{ url_for('manage_attendance' if review else 'view_attendance_records',class_id=lesson.class_id) }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}
